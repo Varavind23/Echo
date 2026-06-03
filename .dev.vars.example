@@ -1,0 +1,7 @@
+# Copy to .dev.vars (gitignored) for local container dev with `npm run cf:dev`.
+# Only the Apple private key is a real secret; the other values live in
+# wrangler.jsonc [vars] and are injected into the container by worker.js.
+#
+# Paste the full .p8 contents with real newlines escaped as \n, e.g.:
+#   APPLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIGH...\n-----END PRIVATE KEY-----"
+APPLE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYOUR_KEY_CONTENT_HERE\n-----END PRIVATE KEY-----"

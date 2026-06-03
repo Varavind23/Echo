@@ -192,9 +192,13 @@ app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json({ limit: '16kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1h', etag: true }));
 
-const apiLimit     = rateLimit({ windowMs: 60000, max: 60, standardHeaders: true, legacyHeaders: false });
-const createLimit  = rateLimit({ windowMs: 3600000, max: 10 });
-const tokenLimit   = rateLimit({ windowMs: 60000, max: 20 });
+const clientKey = (req) =>
+  req.headers['cf-connecting-ip'] ||
+  (req.headers['x-forwarded-for'] || '').split(',')[0].trim() ||
+  req.ip;
+const apiLimit     = rateLimit({ windowMs: 60000, max: 60, standardHeaders: true, legacyHeaders: false, keyGenerator: clientKey });
+const createLimit  = rateLimit({ windowMs: 3600000, max: 10, keyGenerator: clientKey });
+const tokenLimit   = rateLimit({ windowMs: 60000, max: 20, keyGenerator: clientKey });
 app.use('/api', apiLimit);
 
 // ── Apple developer token ─────────────────────────────────────────────────────
@@ -204,7 +208,7 @@ function makeAppleToken() {
   const pk   = rawKey.replace(/\\n/g, '\n');
   const now  = Math.floor(Date.now() / 1000);
   const hdr  = Buffer.from(JSON.stringify({ alg: 'ES256', kid: keyId })).toString('base64url');
-  const pay  = Buffer.from(JSON.stringify({ iss: teamId, iat: now, exp: now + 15_777_000 })).toString('base64url');
+  const pay  = Buffer.from(JSON.stringify({ iss: teamId, iat: now, exp: now + 15_552_000 })).toString('base64url');
   const sig_input = `${hdr}.${pay}`;
   const sign = crypto.createSign('SHA256');
   sign.update(sig_input);
@@ -246,8 +250,8 @@ app.post('/api/spotify/token', tokenLimit, async (req, res) => {
   try {
     const u = new URL(redirectUri);
     const ok = (process.env.ALLOWED_ORIGIN
-      ? [process.env.ALLOWED_ORIGIN, 'http://localhost:3000']
-      : ['http://localhost:3000']
+      ? [process.env.ALLOWED_ORIGIN, 'http://localhost:3000', 'http://127.0.0.1:3000']
+      : ['http://localhost:3000', 'http://127.0.0.1:3000']
     ).some(o => { try { return u.origin === new URL(o).origin; } catch { return false; } });
     if (!ok) return res.status(400).json({ error: 'Bad redirect URI.' });
     const r = await fetch('https://accounts.spotify.com/api/token', {

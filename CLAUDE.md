@@ -113,6 +113,49 @@ echo/
 - ISRCResolver.resolve(track, localPlatform) looks up the ISRC on the other platform's catalog
 - If no ISRC, warns the member the track may not play on their device
 
+### Socket event reference
+
+**Client → Server** (all scoped to a `chamberId`):
+
+| Event | Sender | Payload |
+|---|---|---|
+| `join-chamber` | any | `{ chamberId, userId, displayName, platform, isHost }` |
+| `register-token` | Spotify member | `{ chamberId, token, platform: 'spotify' }` — stored server-side |
+| `measure-rtts` | host | `{ chamberId }` — triggers server-side RTT measurement |
+| `rtt-pong` | any | `{ pingTime }` — response to server's `rtt-ping` |
+| `sync-play` | host | `{ chamberId, trackData, playAt, positionMs }` |
+| `sync-pause` | host | `{ chamberId, positionMs }` |
+| `sync-seek` | host | `{ chamberId, positionMs, playAt }` |
+| `sync-next` | host | `{ chamberId }` — advance queue |
+| `track-ended` | any | `{ chamberId }` — client notifies playback finished |
+| `queue-add` | any | `{ chamberId, track }` |
+| `queue-remove` | any | `{ chamberId, queueId }` |
+| `queue-reorder` | any | `{ chamberId, fromIndex, toIndex }` |
+| `kick-member` | host | `{ chamberId, memberId }` |
+| `end-chamber` | host | `{ chamberId }` |
+
+**Server → Client**:
+
+| Event | Recipients | Payload |
+|---|---|---|
+| `chamber-state` | joining socket | `{ queue, nowPlaying, isPlaying, members, isHost }` |
+| `rtt-ping` | non-host sockets | `{ pingTime }` |
+| `rtt-results` | host | `{ maxRtt, avgRtt }` |
+| `member-joined` | chamber | `{ member, members }` |
+| `member-left` | chamber | `{ socketId, memberId, members }` |
+| `queue-updated` | chamber | `{ queue, nowPlaying }` |
+| `sync-play` | chamber | `{ trackData, playAt, positionMs }` |
+| `sync-pause` | chamber | `{ positionMs }` |
+| `sync-seek` | chamber | `{ positionMs, playAt }` |
+| `advance-to-track` | host only | `{ track }` — server auto-advances after `track-ended` |
+| `playback-ended` | chamber | `{}` — queue exhausted |
+| `playback-position` | host only | `{ positionMs }` — Spotify 10s poll |
+| `chamber-dissolved` | chamber | `{ reason }` — see lifecycle below |
+| `you-were-kicked` | kicked socket | `{}` |
+| `echo-error` | socket | `{ code, message }` |
+
+---
+
 ### Chamber lifecycle (server.js)
 The server enforces these dissolution rules — keep them in sync if you change behaviour:
 - **Host disconnects** → chamber dissolves immediately (`reason: 'host_left'`)
@@ -155,10 +198,10 @@ APPLE_PRIVATE_KEY=   # full .p8 contents with \n escaped as \\n
 ALLOWED_ORIGIN=      # optional; restricts CORS + validates Spotify redirect URIs in prod
 ```
 
-`ALLOWED_ORIGIN`, when unset, falls back to `*` for CORS and `http://localhost:3000` as the only accepted Spotify redirect origin. Set it in production (e.g. `https://justecho.me`).
+`ALLOWED_ORIGIN`, when unset, falls back to `*` for CORS and accepts both `http://localhost:3000` and `http://127.0.0.1:3000` as Spotify redirect origins. Set it in production (e.g. `https://justecho.me`).
 
 ## Spotify redirect URIs to register in Spotify Developer Dashboard
-- http://localhost:3000/callback       (local dev)
+- http://127.0.0.1:3000/callback       (local dev — Spotify no longer accepts raw http://localhost)
 - https://justecho.me/callback         (production)
 
 ---
@@ -207,9 +250,9 @@ ALLOWED_ORIGIN=      # optional; restricts CORS + validates Spotify redirect URI
 ---
 
 ## Known issues / next tasks
-- [ ] spotify-icon.jpg and apple-music-icon.jpg need to be added to public/img/
-      (currently icons.js SVG data URIs are used as fallback for the auth screen;
-       img/ icons are used in badges and search results — find or generate 44×44px versions)
+- [x] spotify-icon.jpg and apple-music-icon.jpg — resolved by pointing pIcon() at the
+      existing icons.js SVG data URIs (window.SPOTIFY_ICON / window.APPLE_ICON) so badges
+      and search results no longer depend on missing img/ files
 - [ ] Test NFC write on Chrome Android (NDEFReader only works there)
 - [ ] Verify Apple Music developer token generation (APPLE_PRIVATE_KEY env var)
 - [ ] Test Spotify "no active device" edge case — user must have Spotify open on a device

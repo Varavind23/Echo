@@ -92,8 +92,8 @@ function injectLogos() {
 
 // Platform icon helpers
 function pIcon(platform, size = 12) {
-  if (platform === 'spotify') return `<img src="/img/spotify-icon.jpg" style="width:${size}px;height:${size}px;border-radius:3px;vertical-align:middle;margin-right:3px">`;
-  if (platform === 'apple')   return `<img src="/img/apple-music-icon.jpg" style="width:${size}px;height:${size}px;border-radius:3px;vertical-align:middle;margin-right:3px">`;
+  if (platform === 'spotify') return `<img src="${SPOTIFY_ICON}" style="width:${size}px;height:${size}px;border-radius:3px;vertical-align:middle;margin-right:3px">`;
+  if (platform === 'apple')   return `<img src="${APPLE_ICON}" style="width:${size}px;height:${size}px;border-radius:3px;vertical-align:middle;margin-right:3px">`;
   return '';
 }
 function pLabel(p)   { return p === 'spotify' ? 'Spotify' : 'Apple Music'; }
@@ -572,7 +572,7 @@ class EchoApp {
       const code  = new URLSearchParams(location.search).get('code');
       const error = new URLSearchParams(location.search).get('error');
       history.replaceState({}, '', '/');
-      if (error || !code) { Toast.error(`Spotify sign-in failed: ${error || 'no code'}`); this._showView('v-landing'); return; }
+      if (error || !code) { Toast.error(`Spotify sign-in failed: ${error || 'no code'}`); this._showView('v-landing'); this._bindLanding(); return; }
       try {
         Toast.info('Signing in to Spotify…', 2000);
         await this.spotify.handleCallback(code);
@@ -584,7 +584,7 @@ class EchoApp {
         const chamberId = sessionStorage.getItem(SS.PENDING_CHAMBER);
         const isHost    = sessionStorage.getItem(SS.PENDING_HOST) === 'true';
         if (chamberId) await this._joinChamber(chamberId, isHost);
-        else this._showView('v-landing');
+        else { this._showView('v-landing'); this._bindLanding(); }
       } catch (e) { Toast.error(`Spotify error: ${e.message}`); this._showView('v-auth'); }
       return;
     }
@@ -652,7 +652,7 @@ class EchoApp {
     document.getElementById('join-url').textContent     = joinUrl;
     document.getElementById('btn-copy-url').onclick = () => { navigator.clipboard?.writeText(joinUrl); Toast.success('Link copied!', 2000); };
     document.getElementById('btn-write-nfc').onclick = () => this.nfc.writeTag(joinUrl);
-    document.getElementById('btn-setup-back').onclick = () => { sessionStorage.removeItem(SS.PENDING_CHAMBER); this._showView('v-landing'); };
+    document.getElementById('btn-setup-back').onclick = () => { sessionStorage.removeItem(SS.PENDING_CHAMBER); this._showView('v-landing'); this._bindLanding(); };
     document.getElementById('btn-setup-continue').onclick = () => this._showAuth(chamberId, true);
     this._showView('v-setup');
   }
@@ -692,7 +692,7 @@ class EchoApp {
       const chamberId = sessionStorage.getItem(SS.PENDING_CHAMBER);
       const isHost    = sessionStorage.getItem(SS.PENDING_HOST) === 'true';
       if (chamberId) await this._joinChamber(chamberId, isHost);
-      else this._showView('v-landing');
+      else { this._showView('v-landing'); this._bindLanding(); }
     } catch (e) { console.error('[Apple Music auth]', e); Toast.error(`Apple Music error: ${e.message}`); }
   }
 
@@ -705,8 +705,8 @@ class EchoApp {
     // Validate chamber exists
     try {
       const res = await fetch(`/api/chambers/${chamberId}`);
-      if (!res.ok) { Toast.error(`Chamber ${chamberId} not found.`); sessionStorage.removeItem(SS.PENDING_CHAMBER); this._showView('v-landing'); return; }
-    } catch { Toast.error('Cannot reach Echo server.'); this._showView('v-landing'); return; }
+      if (!res.ok) { Toast.error(`Chamber ${chamberId} not found.`); sessionStorage.removeItem(SS.PENDING_CHAMBER); this._showView('v-landing'); this._bindLanding(); return; }
+    } catch { Toast.error('Cannot reach Echo server.'); this._showView('v-landing'); this._bindLanding(); return; }
 
     // Init music service
     if (this.platform === 'apple' && !this.apple.music) {

@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "echo",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+
+  "containers": [
+    {
+      "class_name": "EchoContainer",
+      "image": "./Dockerfile",
+      // Keep at 1: Socket.IO chamber state is in-memory and not shared across
+      // instances. More than one instance would split chambers.
+      "max_instances": 1,
+      "instance_type": "basic"
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "ECHO", "class_name": "EchoContainer" }
+    ]
+  },
+
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["EchoContainer"] }
+  ],
+
+  // Non-secret config (same values already in env.example). The Apple private
+  // key is NOT here — set it once with:  wrangler secret put APPLE_PRIVATE_KEY
+  "vars": {
+    "ALLOWED_ORIGIN": "https://justecho.me",
+    "SPOTIFY_CLIENT_ID": "d1298f28665642d59bd6b39e39392d41",
+    "APPLE_TEAM_ID": "7BMY83MWA8",
+    "APPLE_KEY_ID": "Y7S5U64PBH"
+  }
+}

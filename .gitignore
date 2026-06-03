@@ -44,3 +44,9 @@ dist/
 build/
 .cache/
 .gstack/
+
+# ── Cloudflare / Wrangler ──────────────────────────────────────────────────────
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/

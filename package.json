@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "cf:dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -17,6 +19,8 @@
     "uuid": "^9.0.1"
   },
   "devDependencies": {
-    "nodemon": "^3.1.0"
+    "@cloudflare/containers": "^0.3.6",
+    "nodemon": "^3.1.0",
+    "wrangler": "^4.96.0"
   }
 }

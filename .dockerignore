@@ -1,0 +1,25 @@
+# Rebuilt inside the image
+node_modules
+
+# Never ship local secrets / git / tooling state
+.env
+.env.*
+.git
+.gitignore
+.wrangler
+.gstack
+.claude
+
+# Worker-only files (run on Cloudflare's edge, not inside the container)
+wrangler.jsonc
+worker.js
+Dockerfile
+.dockerignore
+
+# Stale root-level duplicates (canonical files live in public/)
+/app.js
+/index.html
+/favicon.svg
+/gitignore
+
+*.log
