@@ -5,6 +5,12 @@
   "compatibility_date": "2025-11-01",
   "account_id": "9e37ffa1ec5e4a82de19ed3095da5aab",
 
+  // Binds justecho.me to this Worker on deploy. Requires the justecho.me zone
+  // to live on the same account (account_id above).
+  "routes": [
+    { "pattern": "justecho.me", "custom_domain": true }
+  ],
+
   "containers": [
     {
       "class_name": "EchoContainer",
