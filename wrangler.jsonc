@@ -5,10 +5,10 @@
   "compatibility_date": "2025-11-01",
   "account_id": "9e37ffa1ec5e4a82de19ed3095da5aab",
 
-  // Binds justecho.me to this Worker on deploy. Requires the justecho.me zone
+  // Binds justecho.us to this Worker on deploy. Requires the justecho.us zone
   // to live on the same account (account_id above).
   "routes": [
-    { "pattern": "justecho.me", "custom_domain": true }
+    { "pattern": "justecho.us", "custom_domain": true }
   ],
 
   "containers": [
@@ -35,7 +35,7 @@
   // Non-secret config (same values already in env.example). The Apple private
   // key is NOT here — set it once with:  wrangler secret put APPLE_PRIVATE_KEY
   "vars": {
-    "ALLOWED_ORIGIN": "https://justecho.me",
+    "ALLOWED_ORIGIN": "https://justecho.us",
     "SPOTIFY_CLIENT_ID": "d1298f28665642d59bd6b39e39392d41",
     "APPLE_TEAM_ID": "7BMY83MWA8",
     "APPLE_KEY_ID": "Y7S5U64PBH"
