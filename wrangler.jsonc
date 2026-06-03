@@ -3,6 +3,7 @@
   "name": "echo",
   "main": "worker.js",
   "compatibility_date": "2025-11-01",
+  "account_id": "9e37ffa1ec5e4a82de19ed3095da5aab",
 
   "containers": [
     {
